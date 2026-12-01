@@ -1,0 +1,5 @@
+# NODE CAD material library
+newmtl Palier
+Kd 0.290 0.435 0.647
+newmtl Arbre
+Kd 0.788 0.808 0.839

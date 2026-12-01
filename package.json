@@ -1,0 +1,36 @@
+{
+  "name": "nodecad-vr",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Pont VR de NØDE CAD : la pièce ouverte dans NØDE CAD, en réalité mixte dans le Meta Quest.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Matthias Vandewalle",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/matthias037/node-cad-vr.git"
+  },
+  "homepage": "https://github.com/matthias037/node-cad-vr#readme",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "start": "node src/pont.ts",
+    "exemple": "node src/pont.ts --fichier exemple/palier.obj",
+    "casque": "zsh outils/brancher-casque.sh",
+    "test": "node --test \"test/*.test.ts\"",
+    "verifier": "node node_modules/typescript/bin/tsc --noEmit -p ."
+  },
+  "dependencies": {
+    "iwer": "2.8.0",
+    "meshoptimizer": "1.3.0",
+    "three": "0.187.0",
+    "three-mesh-bvh": "0.9.18",
+    "ws": "8.22.2"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.6",
+    "@types/ws": "8.18.2",
+    "typescript": "7.0.2"
+  }
+}

@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NØDE CAD VR</title>
+<link rel="icon" href="data:,">
+<script type="importmap">
+{
+  "imports": {
+    "three": "/vendor/three/build/three.module.js",
+    "three/addons/": "/vendor/three/examples/jsm/",
+    "three-mesh-bvh": "/vendor/three-mesh-bvh/index.module.js"
+  }
+}
+</script>
+<!-- Les gros fichiers partent tout de suite, ensemble, sans attendre d'être découverts un à un. -->
+<link rel="modulepreload" href="/app.js">
+<link rel="modulepreload" href="/vendor/three/build/three.module.js">
+<link rel="modulepreload" href="/vendor/three/build/three.core.js">
+<link rel="modulepreload" href="/vendor/three-mesh-bvh/index.module.js">
+<style>
+  :root {
+    --fond: #15171c;
+    --carte: rgba(22, 24, 31, 0.86);
+    --trait: rgba(255, 255, 255, 0.12);
+    --texte: #f2f3f5;
+    --doux: #9aa0ab;
+    --carmin: #ef4a68;
+    --vert: #3ccf7a;
+    --ambre: #ffb020;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: var(--fond); color: var(--texte);
+    font: 16px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  #scene { position: fixed; inset: 0; }
+  #scene canvas { display: block; touch-action: none; }
+  header { position: fixed; top: 16px; left: 16px; right: 16px; max-width: 560px; padding: 14px 18px;
+    background: var(--carte); border: 1px solid var(--trait); border-radius: 14px; backdrop-filter: blur(10px); }
+  header h1 { margin: 0; font-size: 15px; font-weight: 700; letter-spacing: 0.04em; color: var(--carmin); }
+  header h1 span { color: var(--doux); font-weight: 600; }
+  #nom { margin: 4px 0 2px; font-size: 22px; font-weight: 650; overflow-wrap: anywhere; }
+  #details { margin: 0; color: var(--doux); font-size: 14px; font-variant-numeric: tabular-nums; }
+  #etat { margin: 8px 0 0; font-size: 14px; display: flex; gap: 8px; align-items: baseline; }
+  #etat::before { content: ""; flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--doux); transform: translateY(-1px); }
+  #etat[data-liaison="relie"]::before { background: var(--vert); }
+  #etat[data-liaison="erreur"]::before { background: var(--ambre); }
+  footer { position: fixed; left: 16px; right: 16px; bottom: 16px; display: flex; flex-wrap: wrap; gap: 10px;
+    justify-content: center; align-items: center; }
+  button { font: inherit; font-weight: 600; color: var(--texte); background: var(--carte); border: 1px solid var(--trait);
+    border-radius: 12px; padding: 12px 18px; cursor: pointer; backdrop-filter: blur(10px); }
+  button:hover { border-color: var(--carmin); }
+  button:focus-visible { outline: 2px solid var(--carmin); outline-offset: 2px; }
+  #entrer { background: var(--carmin); border-color: var(--carmin); color: #fff; font-size: 18px; padding: 14px 26px; }
+  #aide-xr { flex-basis: 100%; margin: 0; text-align: center; color: var(--doux); font-size: 14px; }
+  #aide-xr:empty { display: none; }
+  body.en-xr header, body.en-xr footer { opacity: 0.4; }
+  /* L'écran du stand (« ?stand ») : le public regarde, un seul bouton pour celui qui présente. */
+  #stand-etat { margin: 6px 0 0; font-size: 18px; font-weight: 600; color: var(--carmin); }
+  #stand-etat:empty { display: none; }
+  body.stand #zero, body.stand #echelle, body.stand #aide-xr { display: none; }
+  body.stand header { max-width: 760px; padding: 20px 26px; }
+  body.stand header h1 { font-size: 20px; }
+  body.stand #nom { font-size: 34px; }
+  body.stand #details { font-size: 18px; }
+  #suivant { font-size: 18px; padding: 14px 26px; }
+  @media (max-width: 520px) {
+    header { padding: 12px 14px; }
+    #nom { font-size: 19px; }
+    button { padding: 11px 14px; }
+  }
+</style>
+</head>
+<body>
+<div id="scene"></div>
+<header>
+  <h1>NØDE CAD <span>VR</span></h1>
+  <p id="nom">—</p>
+  <p id="details"></p>
+  <p id="etat" data-liaison="recherche">Connexion au pont…</p>
+  <p id="stand-etat"></p>
+</header>
+<footer>
+  <button id="entrer" hidden>Entrer en réalité mixte</button>
+  <button id="suivant" hidden>Visiteur suivant</button>
+  <button id="zero">Remettre à zéro</button>
+  <button id="echelle">Taille réelle 1:1</button>
+  <p id="aide-xr"></p>
+</footer>
+<script>
+  // Tant que le programme de la page (app.js) n'a pas démarré : le temps de chargement, ou
+  // l'erreur qui l'arrête, à la place de « Connexion au pont… » (le casque n'a pas de console).
+  (function () {
+    var debut = Date.now();
+    var etat = document.getElementById('etat');
+    var erreur = null;
+    function dire(texte) {
+      if (!window.__pageDemarree) etat.textContent = texte;
+    }
+    window.addEventListener('error', function (e) {
+      var cible = e.target && (e.target.src || e.target.href);
+      erreur = e.message || (cible ? 'fichier introuvable : ' + cible : 'erreur inconnue');
+      dire('Erreur au chargement : ' + erreur);
+    }, true);
+    window.addEventListener('unhandledrejection', function (e) {
+      erreur = String((e.reason && (e.reason.message || e.reason)) || 'erreur inconnue');
+      dire('Erreur : ' + erreur);
+    });
+    var minuterie = setInterval(function () {
+      if (window.__pageDemarree) return clearInterval(minuterie);
+      if (!erreur) dire('Chargement de la page… ' + Math.round((Date.now() - debut) / 1000) + ' s');
+    }, 1000);
+  })();
+</script>
+<script type="module" src="/app.js"></script>
+</body>
+</html>

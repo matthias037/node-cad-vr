@@ -1,0 +1,5 @@
+node_modules/
+.certificat/
+.bin/
+.DS_Store
+*.app

@@ -1,0 +1,263 @@
+[
+ {
+  "command": "sketch.create",
+  "params": {
+   "plane": "XY"
+  }
+ },
+ {
+  "command": "sketch.rectangle.two_point",
+  "params": {
+   "p0": [
+    -60,
+    -25
+   ],
+   "p1": [
+    60,
+    25
+   ]
+  }
+ },
+ {
+  "command": "sketch.finish",
+  "params": {}
+ },
+ {
+  "command": "solid.extrude",
+  "params": {
+   "distance": 14,
+   "body_name": "Palier"
+  }
+ },
+ {
+  "command": "sketch.create",
+  "params": {
+   "plane": "XZ"
+  }
+ },
+ {
+  "command": "sketch.rectangle.two_point",
+  "params": {
+   "p0": [
+    -30,
+    0
+   ],
+   "p1": [
+    30,
+    -45
+   ]
+  }
+ },
+ {
+  "command": "sketch.finish",
+  "params": {}
+ },
+ {
+  "command": "solid.extrude",
+  "params": {
+   "distance": 40,
+   "direction": "symmetric",
+   "operation": "join",
+   "targets": [
+    "Palier"
+   ]
+  }
+ },
+ {
+  "command": "sketch.create",
+  "params": {
+   "plane": "XZ"
+  }
+ },
+ {
+  "command": "sketch.circle.center",
+  "params": {
+   "center": [
+    0,
+    -45
+   ],
+   "radius": 30
+  }
+ },
+ {
+  "command": "sketch.finish",
+  "params": {}
+ },
+ {
+  "command": "solid.extrude",
+  "params": {
+   "distance": 40,
+   "direction": "symmetric",
+   "operation": "join",
+   "targets": [
+    "Palier"
+   ]
+  }
+ },
+ {
+  "command": "sketch.create",
+  "params": {
+   "plane": "XZ"
+  }
+ },
+ {
+  "command": "sketch.circle.center",
+  "params": {
+   "center": [
+    0,
+    -45
+   ],
+   "radius": 17.5
+  }
+ },
+ {
+  "command": "sketch.finish",
+  "params": {}
+ },
+ {
+  "command": "solid.extrude",
+  "params": {
+   "through_all": true,
+   "direction": "symmetric",
+   "operation": "cut",
+   "targets": [
+    "Palier"
+   ]
+  }
+ },
+ {
+  "command": "solid.hole",
+  "params": {
+   "position": [
+    -45,
+    0,
+    14
+   ],
+   "clearance": "M10",
+   "type": "counterbore"
+  }
+ },
+ {
+  "command": "solid.hole",
+  "params": {
+   "position": [
+    45,
+    0,
+    14
+   ],
+   "clearance": "M10",
+   "type": "counterbore"
+  }
+ },
+ {
+  "command": "solid.fillet",
+  "params": {
+   "edges": [
+    [
+     -60,
+     -25,
+     7
+    ],
+    [
+     60,
+     -25,
+     7
+    ],
+    [
+     60,
+     25,
+     7
+    ],
+    [
+     -60,
+     25,
+     7
+    ]
+   ],
+   "radius": 8
+  }
+ },
+ {
+  "command": "solid.chamfer",
+  "params": {
+   "edges": [
+    [
+     0,
+     -20,
+     27.5
+    ],
+    [
+     0,
+     20,
+     27.5
+    ]
+   ],
+   "distance": 1.5
+  }
+ },
+ {
+  "command": "appearance.assign",
+  "params": {
+   "bodies": [
+    "Palier"
+   ],
+   "color": "#4a6fa5"
+  }
+ },
+ {
+  "command": "sketch.create",
+  "params": {
+   "plane": "XZ"
+  }
+ },
+ {
+  "command": "sketch.circle.center",
+  "params": {
+   "center": [
+    0,
+    -45
+   ],
+   "radius": 17.5
+  }
+ },
+ {
+  "command": "sketch.finish",
+  "params": {}
+ },
+ {
+  "command": "solid.extrude",
+  "params": {
+   "distance": 110,
+   "direction": "symmetric",
+   "operation": "new",
+   "body_name": "Arbre"
+  }
+ },
+ {
+  "command": "solid.chamfer",
+  "params": {
+   "edges": [
+    [
+     17.5,
+     -55,
+     45
+    ],
+    [
+     17.5,
+     55,
+     45
+    ]
+   ],
+   "distance": 1
+  }
+ },
+ {
+  "command": "appearance.assign",
+  "params": {
+   "bodies": [
+    "Arbre"
+   ],
+   "color": "#c9ced6"
+  }
+ }
+]
